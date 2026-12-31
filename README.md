@@ -14,4 +14,18 @@ However, modern encryption algorithms, whether symmetric or asymmetric, still ca
 
 On the vehicle side, one possibility is to improve the manufacturing of core components that store or handle keys. For example, some components could be designed to be replaceable but not repairable. This would make it harder for attackers to open, modify or extract secrets from these components, and therefore reduce the risk of the vehicle being compromised.
 
-On the manufacturer side, data could be split into several segments and sent separately, then reassembled by the vehicle. For example, the three segments "grgdffsdfsdb", "dfgfsfsa" and "fdsfdsfsc" each end with a marker letter (b, a and c). The vehicle can use these letters to put the segments back in order (a, b, c) and obtain the complete data. Even if an attacker intercepts only some of the segments, or receives them out of order, it would be much harder to recover the complete data.
+On the manufacturer side, data could be split into several segments and sent separately, then reassembled by the vehicle. For example, suppose the manufacturer encrypts an unlock command with AES-128-GCM and encodes the result in Base64:
+
+```
+JmQRQAURuC6us6bpgSvwsIex15kf8yQTR277pQAS4eCwY3dDJMtJUEFMZ0WHe0VjCRres1A=
+```
+
+The ciphertext is split into three segments. A marker letter (**a**, **b** or **c**) is appended to each segment, and the segments are sent in a shuffled order:
+
+```
+15kf8yQTR277pQAS4eCwY3dDb
+JMtJUEFMZ0WHe0VjCRres1A=c
+JmQRQAURuC6us6bpgSvwsIexa
+```
+
+(the last character of each line is the marker letter.) The vehicle removes the marker letters, puts the segments back in the order **a, b, c** and obtains the complete ciphertext, which it can then decrypt. Even if an attacker intercepts only some of the segments, or receives them out of order, it would be much harder to recover the complete data.

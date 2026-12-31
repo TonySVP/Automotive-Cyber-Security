@@ -52,6 +52,28 @@
 
     p { margin: 12px 0; }
 
+    pre.example {
+      margin: 12px 0;
+      padding: 14px 18px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #1e3a8a;
+      background: #e8f0fe;
+      border: 1px solid #bfd3fb;
+      border-left: 5px solid var(--accent);
+      border-radius: 8px;
+    }
+
+    pre.example mark {
+      padding: 1px 6px;
+      font-weight: 700;
+      color: #fff;
+      background: #dc2626;
+      border-radius: 4px;
+    }
+
     @media (max-width: 600px) {
       body { font-size: 15px; }
       section { padding: 14px 16px 16px; }
@@ -77,7 +99,13 @@
     <p>Finally, the paper introduces various encryption techniques and security measures designed to protect in-vehicle communication systems.</p>
     <p>However, modern encryption algorithms, whether symmetric or asymmetric, still carry the risk of key leakage. In the age of AI, if a manufacturer's systems are compromised, the keys stored there could be exposed. Therefore, until new encryption algorithms emerge, I think we should also consider protecting the keys themselves.</p>
     <p>On the vehicle side, one possibility is to improve the manufacturing of core components that store or handle keys. For example, some components could be designed to be replaceable but not repairable. This would make it harder for attackers to open, modify or extract secrets from these components, and therefore reduce the risk of the vehicle being compromised.</p>
-    <p>On the manufacturer side, data could be split into several segments and sent separately, then reassembled by the vehicle. For example, the three segments <code>grgdffsdfsdb</code>, <code>dfgfsfsa</code> and <code>fdsfdsfsc</code> each end with a marker letter (b, a and c). The vehicle can use these letters to put the segments back in order (a, b, c) and obtain the complete data. Even if an attacker intercepts only some of the segments, or receives them out of order, it would be much harder to recover the complete data.</p>
+    <p>On the manufacturer side, data could be split into several segments and sent separately, then reassembled by the vehicle. For example, suppose the manufacturer encrypts an unlock command with AES-128-GCM and encodes the result in Base64:</p>
+    <pre class="example">JmQRQAURuC6us6bpgSvwsIex15kf8yQTR277pQAS4eCwY3dDJMtJUEFMZ0WHe0VjCRres1A=</pre>
+    <p>The ciphertext is split into three segments. A marker letter (<strong>a</strong>, <strong>b</strong> or <strong>c</strong>) is appended to each segment, and the segments are sent in a shuffled order:</p>
+    <pre class="example">15kf8yQTR277pQAS4eCwY3dD<mark>b</mark>
+JMtJUEFMZ0WHe0VjCRres1A=<mark>c</mark>
+JmQRQAURuC6us6bpgSvwsIex<mark>a</mark></pre>
+    <p>The vehicle removes the marker letters, puts the segments back in the order <strong>a, b, c</strong> and obtains the complete ciphertext, which it can then decrypt. Even if an attacker intercepts only some of the segments, or receives them out of order, it would be much harder to recover the complete data.</p>
   </section>
 
 </main>
